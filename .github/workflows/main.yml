@@ -1,0 +1,29 @@
+
+name: Portfolio CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+  push:
+    branches:
+      - develop
+
+jobs:
+  portfolio-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Check required website files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+
+      - name: Check HTML content
+        run: |
+          python -c "from pathlib import Path; html = Path('index.html').read_text(); required = ['<!DOCTYPE html>', 'id=\"home\"', 'id=\"about\"', 'id=\"skills\"', 'id=\"projects\"', 'id=\"contact\"']; missing = [item for item in required if item not in html]; assert not missing, f'Missing HTML content: {missing}'; print('Portfolio HTML checks passed!')"
